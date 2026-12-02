@@ -110,15 +110,15 @@ void initPhysics(bool interactive)
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
 
-	gEscenaP5.init(gPhysics, gScene);
-	gEjerciciosP5.init(gPhysics, gScene);
-	gEscenaJoints.init(gPhysics, gScene);
+	//gEscenaP5.init(gPhysics, gScene);
+	//gEjerciciosP5.init(gPhysics, gScene);
+	//gEscenaJoints.init(gPhysics, gScene);
 
 	// Registrar las prácticas/escenas del curso
-	//SceneManager::instance().registerScene<P4_Scene>("Demo");
+	SceneManager::instance().registerScene<P4_Scene>("Demo");
 	
 	// Cargar la escena inicial
-	//SceneManager::instance().changeScene("Demo");
+	SceneManager::instance().changeScene("Demo");
 
 }
 

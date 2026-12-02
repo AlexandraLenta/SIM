@@ -1,6 +1,7 @@
 #include "SpringForceGenerator.h"
 
-SpringForceGenerator::SpringForceGenerator(double k, double restL, Particle* first, Particle* second) : ForceGenerator(), _k(k), _restingLength(restL), _firstParticle(first), _secondParticle(second) {}
+SpringForceGenerator::SpringForceGenerator(double k, double restL, Particle* first, Particle* second, float dampRatio)
+	: ForceGenerator(), _k(k), _restingLength(restL), _firstParticle(first), _secondParticle(second), _dampingRatio(dampRatio) {}
 
 void SpringForceGenerator::applyForceToParticle(Particle* p, double t) {
 	if (!_firstParticle->alive || !_secondParticle->alive) return;
@@ -13,10 +14,16 @@ void SpringForceGenerator::applyForceToParticle(Particle* p, double t) {
 
 	const float deltaX = length - _restingLength;
 
+	float bc1 = 2 * sqrt(_firstParticle->simulatedMass * _k);
+	float bc2 = 2 * sqrt(_secondParticle->simulatedMass * _k);
+
+	float b1 = bc1 * _dampingRatio;
+	float b2 = bc2 * _dampingRatio;
+
 	force = relativePos.normalized() * deltaX * _k;
 
-	_firstParticle->applyForce(force);
-	_secondParticle->applyForce({-force.x(), -force.y(), -force.z()});
+	_firstParticle->applyForce(force - b1 * _firstParticle->velocity);
+	_secondParticle->applyForce(Vector3D{-force.x(), -force.y(), -force.z()} - b2 * _secondParticle->velocity);
 
 }
 
@@ -34,7 +41,7 @@ double SpringForceGenerator::getK() {
 	return _k;
 }
 
-AnchoredSpringForceGenerator::AnchoredSpringForceGenerator(double k, double restL, const Vector3D& anchorPos, Particle* first) : SpringForceGenerator(k, restL, first, nullptr) {
+AnchoredSpringForceGenerator::AnchoredSpringForceGenerator(double k, double restL, const Vector3D& anchorPos, Particle* first, float dampRatio) : SpringForceGenerator(k, restL, first, nullptr, dampRatio) {
 	_secondParticle = new Particle();
 	_secondParticle->position = physx::PxTransform(anchorPos);
 	_secondParticle->velocity = { 0, 0, 0 };
@@ -55,12 +62,16 @@ void AnchoredSpringForceGenerator::applyForceToParticle(Particle* p, double t) {
 
 	const float deltaX = length - _restingLength;
 
+	float bc = 2 * sqrt(_firstParticle->simulatedMass * _k);
+
+	float b = bc * _dampingRatio;
+
 	force = relativePos.normalized() * deltaX * _k;
 
-	_firstParticle->applyForce(force);
+	_firstParticle->applyForce(force - b * _firstParticle->velocity);
 }
 
-ElasticForceGenerator::ElasticForceGenerator(double k, double restL, Particle* first, Particle* second) : SpringForceGenerator(k, restL, first, second) {}
+ElasticForceGenerator::ElasticForceGenerator(double k, double restL, Particle* first, Particle* second, float dampRatio) : SpringForceGenerator(k, restL, first, second, dampRatio) {}
 
 void ElasticForceGenerator::applyForceToParticle(Particle* p, double t) {
 	if (!_firstParticle->alive || !_secondParticle->alive) return;
@@ -80,6 +91,12 @@ void ElasticForceGenerator::applyForceToParticle(Particle* p, double t) {
 
 	force = relativePos.normalized() * deltaX * _k;
 
-	_firstParticle->applyForce(force);
-	_secondParticle->applyForce({ -force.x(), -force.y(), -force.z() });
+	float bc1 = 2 * sqrt(_firstParticle->simulatedMass * _k);
+	float bc2 = 2 * sqrt(_secondParticle->simulatedMass * _k);
+
+	float b1 = bc1 * _dampingRatio;
+	float b2 = bc2 * _dampingRatio;
+
+	_firstParticle->applyForce(force - b1 * _firstParticle->velocity);
+	_secondParticle->applyForce(Vector3D{ -force.x(), -force.y(), -force.z() } - b2 * _secondParticle->velocity);
 }
