@@ -281,6 +281,7 @@
     <ClCompile Include="Particle.cpp" />
     <ClCompile Include="ParticleGenerator.cpp" />
     <ClCompile Include="ParticleSystem.cpp" />
+    <ClCompile Include="PhysicsScene.cpp" />
     <ClCompile Include="Practica5\EjerciciosCuaterniones.cpp" />
     <ClCompile Include="Practica5\EscenaJoints.cpp" />
     <ClCompile Include="Practica5\EscenaSolidosRigidos.cpp" />
@@ -309,6 +310,7 @@
     <ClInclude Include="Distributions.h" />
     <ClInclude Include="ExplosionGenerator.h" />
     <ClInclude Include="ForceGenerator.h" />
+    <ClInclude Include="GameContext.h" />
     <ClInclude Include="GravityGenerator.h" />
     <ClInclude Include="P0_Scene.h" />
     <ClInclude Include="P1_Scene.h" />
@@ -318,6 +320,7 @@
     <ClInclude Include="Particle.h" />
     <ClInclude Include="ParticleGenerator.h" />
     <ClInclude Include="ParticleSystem.h" />
+    <ClInclude Include="PhysicsScene.h" />
     <ClInclude Include="Practica5\EjerciciosCuaterniones.h" />
     <ClInclude Include="Practica5\EscenaJoints.h" />
     <ClInclude Include="Practica5\EscenaSolidosRigidos.h" />

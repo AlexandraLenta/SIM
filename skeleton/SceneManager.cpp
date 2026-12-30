@@ -61,3 +61,10 @@ void SceneManager::keyPress(unsigned char key, const physx::PxTransform& cameraT
         m_currentScene->keyPress(key, cameraTransform);
     }
 }
+
+void SceneManager::shutdown() {
+    if (m_currentScene) {
+        m_currentScene->cleanup();
+        m_currentScene.reset();   // assuming it's a unique_ptr or shared_ptr
+    }
+}

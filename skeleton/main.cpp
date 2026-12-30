@@ -21,19 +21,12 @@
 #include <iostream>
 // Para las escenas del curso, se incluyen los headers de las prácticas y la escena vacía
 #include "SceneManager.h"
-#include "P0_Scene.h"
-#include "P1_Scene.h"
-#include "P2_Scene.h"
-#include "P3_Scene.h"
-#include "P4_Scene.h"
-#include "Demo_Scene.h"
+#include "MainMenuScene.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
 
-#include "Practica5/EscenaSolidosRigidos.h"
-#include "Practica5/EjerciciosCuaterniones.h"
-#include "Practica5/EscenaJoints.h"
+#include "GameContext.h"
 
 #define PVD_HOST "127.0.0.1" // IP localhost for PVD connection
 
@@ -57,10 +50,6 @@ PxPvd*                  gPvd        = NULL;
 PxDefaultCpuDispatcher*	gDispatcher = NULL;
 PxScene*				gScene      = NULL;
 ContactReportCallback gContactReportCallback;
-
-EscenaSolidosRigidos gEscenaP5;
-EjerciciosCuaterniones gEjerciciosP5;
-EscenaJoints gEscenaJoints;
 
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
@@ -86,7 +75,7 @@ void initPhysics(bool interactive)
 		gPvd->connect(*transport, PxPvdInstrumentationFlag::eALL);
 	}
 	
-
+	// CREAR FÍSICAS, MATERIALES, DISPATCHER
 	gPhysics = PxCreatePhysics(PX_PHYSICS_VERSION, *gFoundation, PxTolerancesScale(),true,gPvd);
 
 	if (!gPhysics)
@@ -99,26 +88,20 @@ void initPhysics(bool interactive)
 
 	gMaterial = gPhysics->createMaterial(0.5f, 0.5f, 0.6f);
 
-	PxSceneDesc sceneDesc(gPhysics->getTolerancesScale());
-	sceneDesc.gravity = PxVec3(0.0f, -9.8f, 0.0f);
-
 	gDispatcher = PxDefaultCpuDispatcherCreate(2);
-	sceneDesc.cpuDispatcher = gDispatcher;
-	
-	
-	sceneDesc.filterShader = contactReportFilterShader;
-	sceneDesc.simulationEventCallback = &gContactReportCallback;
-	gScene = gPhysics->createScene(sceneDesc);
 
-	//gEscenaP5.init(gPhysics, gScene);
-	//gEjerciciosP5.init(gPhysics, gScene);
-	//gEscenaJoints.init(gPhysics, gScene);
+
+	// asignarlas al contexto
+	ctx().physics = gPhysics;
+	ctx().dispatcher = gDispatcher;
+	ctx().material = gMaterial;
+
 
 	// Registrar las prácticas/escenas del curso
-	SceneManager::instance().registerScene<P4_Scene>("Demo");
+	SceneManager::instance().registerScene<MainMenuScene>("MainMenu");
 	
 	// Cargar la escena inicial
-	SceneManager::instance().changeScene("Demo");
+	SceneManager::instance().changeScene("MainMenu");
 
 }
 
@@ -128,8 +111,6 @@ void initPhysics(bool interactive)
 void stepPhysics(bool interactive, double t)
 {
 	PX_UNUSED(interactive);
-	
-	if (!gScene) return;
 
 	// Accumulate time and step the physics simulation in fixed timesteps
 	gPhysicsTimeAccumulator += t;
@@ -138,15 +119,7 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
-		gEscenaP5.update(static_cast<float>(gFixedTimestep));
-		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
-		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 		SceneManager::instance().update(gFixedTimestep);
-
-		// fetchResults(true) bloquea el hilo de renderizado hasta que la física termine.
-		// En prácticas avanzadas es vital para que el renderizado no lea datos corruptos.
-		gScene->fetchResults(true);
-
 		gPhysicsTimeAccumulator -= gFixedTimestep;
 	}
 }
@@ -157,8 +130,7 @@ void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
 	
-	gEscenaP5.cleanup();
-	gEjerciciosP5.cleanup();
+	SceneManager::instance().shutdown();
 
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
@@ -205,8 +177,6 @@ void keyPress(unsigned char key, const PxTransform& camera)
 {
 	PX_UNUSED(camera);
 
-	gEscenaP5.keyPress(key);
-	gEjerciciosP5.keyPress(key);
 	SceneManager::instance().keyPress(key, camera);
 }
 
