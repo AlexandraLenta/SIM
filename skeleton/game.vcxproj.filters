@@ -40,6 +40,8 @@
     <ClCompile Include="Practica5\TorbellinoSR.cpp" />
     <ClCompile Include="Practica5\VientoSR.cpp" />
     <ClCompile Include="PhysicsScene.cpp" />
+    <ClCompile Include="MainMenuScene.cpp" />
+    <ClCompile Include="Button.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -86,6 +88,8 @@
     <ClInclude Include="Practica5\VientoSR.h" />
     <ClInclude Include="GameContext.h" />
     <ClInclude Include="PhysicsScene.h" />
+    <ClInclude Include="MainMenuScene.h" />
+    <ClInclude Include="Button.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

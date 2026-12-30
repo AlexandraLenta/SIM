@@ -266,6 +266,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="BuoyancyGenerator.cpp" />
+    <ClCompile Include="Button.cpp" />
     <ClCompile Include="callbacks.cpp" />
     <ClCompile Include="Demo_Scene.cpp" />
     <ClCompile Include="ExplosionGenerator.cpp" />
@@ -273,6 +274,7 @@
     <ClCompile Include="GravityGenerator.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Distributions.cpp" />
+    <ClCompile Include="MainMenuScene.cpp" />
     <ClCompile Include="P0_Scene.cpp" />
     <ClCompile Include="P1_Scene.cpp" />
     <ClCompile Include="P2_Scene.cpp" />
@@ -303,6 +305,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="BuoyancyGenerator.h" />
+    <ClInclude Include="Button.h" />
     <ClInclude Include="callbacks.hpp" />
     <ClInclude Include="core.hpp" />
     <ClInclude Include="Demo_Scene.h" />
@@ -312,6 +315,7 @@
     <ClInclude Include="ForceGenerator.h" />
     <ClInclude Include="GameContext.h" />
     <ClInclude Include="GravityGenerator.h" />
+    <ClInclude Include="MainMenuScene.h" />
     <ClInclude Include="P0_Scene.h" />
     <ClInclude Include="P1_Scene.h" />
     <ClInclude Include="P2_Scene.h" />
