@@ -22,6 +22,7 @@
 // Para las escenas del curso, se incluyen los headers de las prácticas y la escena vacía
 #include "SceneManager.h"
 #include "MainMenuScene.h"
+#include "IntroScene.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -99,6 +100,7 @@ void initPhysics(bool interactive)
 
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<MainMenuScene>("MainMenu");
+	SceneManager::instance().registerScene<IntroScene>("Intro");
 	
 	// Cargar la escena inicial
 	SceneManager::instance().changeScene("MainMenu");

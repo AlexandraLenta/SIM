@@ -42,6 +42,7 @@
     <ClCompile Include="PhysicsScene.cpp" />
     <ClCompile Include="MainMenuScene.cpp" />
     <ClCompile Include="Button.cpp" />
+    <ClCompile Include="IntroScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -90,6 +91,7 @@
     <ClInclude Include="PhysicsScene.h" />
     <ClInclude Include="MainMenuScene.h" />
     <ClInclude Include="Button.h" />
+    <ClInclude Include="IntroScene.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

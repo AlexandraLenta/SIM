@@ -42,17 +42,21 @@ void Button::draw(bool hover) const {
 
     // center the label, with letters 40% of the button's height
     const float fontHeight = 100.f;
-    const float scale = 0.4f * r.h / fontHeight;
+    const float narrow = 0.7f; // narrow letters because otherwise its too loud
+
     float textWidth = 0.f;
-    
-    for (char c : label) textWidth += glutStrokeWidth(GLUT_STROKE_ROMAN, c); // calculate total text width 
+    for (char c : label) textWidth += glutStrokeWidth(GLUT_STROKE_ROMAN, c);
+
+    float scale = 0.4f * r.h / fontHeight;  // fit the height
+    const float maxWidth = 0.8f * r.w;  // leave 10% margin on each side
+    if (textWidth * scale * narrow > maxWidth)
+        scale = maxWidth / (textWidth * narrow); // shrink if too long
 
     glColor3f(_textColor.x, _textColor.y, _textColor.z);
-    
-    glTranslatef(r.x + (r.w - textWidth * scale) / 2, r.y + r.h * 0.7f, 0.f); // move it in the center of the button
-    
-    glScalef(scale, -scale, 1.f);   // scale it to match; negative y because it points downwards
-    
+    glTranslatef(r.x + (r.w - textWidth * scale * narrow) / 2,
+        r.y + r.h / 2 + fontHeight * scale / 2, 0.f);
+    glScalef(scale * narrow, -scale, 1.f);
+
     for (char c : label) glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
 
     // recover matrixes

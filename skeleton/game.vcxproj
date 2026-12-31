@@ -272,6 +272,7 @@
     <ClCompile Include="ExplosionGenerator.cpp" />
     <ClCompile Include="ForceGenerator.cpp" />
     <ClCompile Include="GravityGenerator.cpp" />
+    <ClCompile Include="IntroScene.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Distributions.cpp" />
     <ClCompile Include="MainMenuScene.cpp" />
@@ -315,6 +316,7 @@
     <ClInclude Include="ForceGenerator.h" />
     <ClInclude Include="GameContext.h" />
     <ClInclude Include="GravityGenerator.h" />
+    <ClInclude Include="IntroScene.h" />
     <ClInclude Include="MainMenuScene.h" />
     <ClInclude Include="P0_Scene.h" />
     <ClInclude Include="P1_Scene.h" />
