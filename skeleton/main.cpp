@@ -48,7 +48,7 @@ PxMaterial*				gMaterial	= NULL;
 PxPvd*                  gPvd        = NULL;
 
 PxDefaultCpuDispatcher*	gDispatcher = NULL;
-PxScene*				gScene      = NULL;
+
 ContactReportCallback gContactReportCallback;
 
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
@@ -102,7 +102,6 @@ void initPhysics(bool interactive)
 	
 	// Cargar la escena inicial
 	SceneManager::instance().changeScene("MainMenu");
-
 }
 
 
@@ -132,11 +131,7 @@ void cleanupPhysics(bool interactive)
 	
 	SceneManager::instance().shutdown();
 
-	// Clean scene and dispatcher first to avoid memory leaks
-	if (gScene) {
-		gScene->release();
-		gScene = nullptr;
-	}
+	// Clean dispatcher first to avoid memory leaks
 	if (gDispatcher) {
 		gDispatcher->release();
 		gDispatcher = nullptr;

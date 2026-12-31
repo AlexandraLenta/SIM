@@ -1,48 +1,68 @@
 #include "Button.h"
 
-bool Button::contains(int mx, int my) const {
-    const float vx = mx * 512.f / glutGet(GLUT_WINDOW_WIDTH);
-    const float vy = 512.f - my * 512.f / glutGet(GLUT_WINDOW_HEIGHT);
-    return vx >= x && vx <= x + w && vy >= y && vy <= y + h;
+Button::Button(float x, float y, float w, float h, std::string labl, physx::PxVec3 baseColor, physx::PxVec3 hoverColor, physx::PxVec3 textColor)
+    : cx(x), cy(y), w(w), h(h), label(labl), _baseColor(baseColor), _hoverColor(hoverColor), _textColor(textColor)
+{
+
 }
 
-void Button::draw() const {
-    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT); // guarda el estado actual
-    glDisable(GL_LIGHTING); // sin luz para botones
-    glDisable(GL_DEPTH_TEST); // sin depth test, se dibuja encima de todo
+bool Button::contains(int mx, int my) const {
+    const Rect r = rect();
+    return mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h;
+}
 
-    // background
-    glMatrixMode(GL_PROJECTION); // se afecta la proyeccion, o sea, como se mapean las coordenadas en 
-                                    // la pantalla, no donde estan las cosas en el mundo 3D
-    
-    glPushMatrix(); // guarda una copia de lo 3D
-    glLoadIdentity(); // resetea la matriz
+void Button::draw(bool hover) const {
+    const Rect r = rect();
 
-    glOrtho(0, 512, 0, 512, -5, 5); // view ortografico, entre 0 y 512 altura y anchura, depth entre -5 y 5
-    
-    // guardar y resetear para camara 
-    glMatrixMode(GL_MODELVIEW); 
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT); // save attributes
+    glDisable(GL_LIGHTING); // no light
+    glDisable(GL_DEPTH_TEST); // no depth
+
+    glMatrixMode(GL_PROJECTION); // save projection matrix and change to identity (reset)
     glPushMatrix(); 
     glLoadIdentity();
     
-    // retangulo azul
-    glColor3f(0.2f, 0.3f, 0.6f);
-    glRecti(x, y, x + w, y + h);
 
-    // restaurar camera transform
+    // orthographical perspective
+    glOrtho(0, glutGet(GLUT_WINDOW_WIDTH), glutGet(GLUT_WINDOW_HEIGHT), 0, -1, 1);
+    
+    // save model view matrix & reset it
+    glMatrixMode(GL_MODELVIEW); 
+    glPushMatrix(); 
+    glLoadIdentity();
+
+    // diferent colors if hovering or not
+    if (hover) 
+        glColor3f(_hoverColor.x, _hoverColor.y, _hoverColor.z);
+    else       
+        glColor3f(_baseColor.x, _baseColor.y, _baseColor.z);
+    
+    // draw rect
+    glRectf(r.x, r.y, r.x + r.w, r.y + r.h);
+
+    // center the label, with letters 40% of the button's height
+    const float fontHeight = 100.f;
+    const float scale = 0.4f * r.h / fontHeight;
+    float textWidth = 0.f;
+    
+    for (char c : label) textWidth += glutStrokeWidth(GLUT_STROKE_ROMAN, c); // calculate total text width 
+
+    glColor3f(_textColor.x, _textColor.y, _textColor.z);
+    
+    glTranslatef(r.x + (r.w - textWidth * scale) / 2, r.y + r.h * 0.7f, 0.f); // move it in the center of the button
+    
+    glScalef(scale, -scale, 1.f);   // scale it to match; negative y because it points downwards
+    
+    for (char c : label) glutStrokeCharacter(GLUT_STROKE_ROMAN, c);
+
+    // recover matrixes
     glPopMatrix();
-
-    // restaurar perspectiva 3D
+    
     glMatrixMode(GL_PROJECTION); 
+    
     glPopMatrix();
-
-    // seleccionar model view para el resto del programa
+    
     glMatrixMode(GL_MODELVIEW);
-
-    // label blanco
-    glColor3f(1.f, 1.f, 1.f);
-    Snippets::drawText(label, x + 20, y + h / 2 - 5);
-
-    // restaurar luz, depth test, y color
+    
     glPopAttrib();
 }

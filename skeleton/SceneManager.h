@@ -38,6 +38,10 @@ public:
 
     void shutdown();
 
+    void renderUI();
+    void mouseClick(int x, int y);
+    void mouseMove(int x, int y);
+
     // Devuelve un puntero a la escena actual (no toma propiedad).
     [[nodiscard]] Scene* getCurrentScene() const { return m_currentScene.get(); }
 

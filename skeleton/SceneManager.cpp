@@ -68,3 +68,18 @@ void SceneManager::shutdown() {
         m_currentScene.reset();   // assuming it's a unique_ptr or shared_ptr
     }
 }
+
+void SceneManager::renderUI() 
+{ 
+    if (m_currentScene) m_currentScene->renderUI(); 
+}
+
+void SceneManager::mouseClick(int x, int y) 
+{ 
+    if (m_currentScene) m_currentScene->mouseClick(x, y); 
+}
+
+void SceneManager::mouseMove(int x, int y) 
+{ 
+    if (m_currentScene) m_currentScene->mouseMove(x, y); 
+}

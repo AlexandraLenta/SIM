@@ -4,6 +4,7 @@
 
 #include "core.hpp"
 #include "RenderUtils.hpp"
+#include "SceneManager.h"
 
 
 using namespace physx;
@@ -68,12 +69,17 @@ void keyboardCallback(unsigned char key, int x, int y)
 void mouseCallback(int button, int state, int x, int y)
 {
 	sCamera->handleMouse(button, state, x, y);
+
+	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
+		SceneManager::instance().mouseClick(x, y);
 }
 
 void passiveMouseCallback(int x, int y) {
 	sMouseX = x;
 	sMouseY = y;
 	sCamera->handlePassiveMouse(x, y);
+
+	SceneManager::instance().mouseMove(x, y);
 }
 
 void idleCallback()
@@ -137,6 +143,8 @@ void renderCallback()
 	//	renderActors(&actors[0], static_cast<PxU32>(actors.size()), true, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
 	//}
 
+	SceneManager::instance().renderUI();	
+
 	finishRender();
 }
 
@@ -163,6 +171,7 @@ void renderLoop()
 	glutMotionFunc(motionCallback);
 	motionCallback(0,0);
 
+	SceneManager::instance();
 	atexit(exitCallback);
 
 	initPhysics(true);
