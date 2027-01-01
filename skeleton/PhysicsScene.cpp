@@ -21,3 +21,7 @@ void PhysicsScene::cleanup() {
     _scene->release();
     _scene = nullptr;
 }
+
+void PhysicsScene::keyPress(unsigned char key, const physx::PxTransform& cameraTransform) {
+
+}
