@@ -23,6 +23,7 @@
 #include "SceneManager.h"
 #include "MainMenuScene.h"
 #include "IntroScene.h"
+#include "Render/Image.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -55,7 +56,6 @@ ContactReportCallback gContactReportCallback;
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
-
 
 void initPhysics(bool interactive)
 {
@@ -96,7 +96,10 @@ void initPhysics(bool interactive)
 	ctx().physics = gPhysics;
 	ctx().dispatcher = gDispatcher;
 	ctx().material = gMaterial;
-
+	
+	for (auto path : INTRO_IMAGE_FILES) {
+		loadOrGetImage(path);
+	}
 
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<MainMenuScene>("MainMenu");

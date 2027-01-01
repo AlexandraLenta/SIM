@@ -43,6 +43,7 @@
     <ClCompile Include="MainMenuScene.cpp" />
     <ClCompile Include="Button.cpp" />
     <ClCompile Include="IntroScene.cpp" />
+    <ClCompile Include="Render\Image.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -92,6 +93,8 @@
     <ClInclude Include="MainMenuScene.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="IntroScene.h" />
+    <ClInclude Include="Render\stb_image.h" />
+    <ClInclude Include="Render\Image.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">
