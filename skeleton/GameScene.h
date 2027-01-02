@@ -10,14 +10,6 @@ public:
 
     explicit GameScene(std::string name) : PhysicsScene(std::move(name)) {}
 
-    void init() override;
-
-    void cleanup() override;
-
-    void update(double dt) override;
-
-    void keyPress(unsigned char key, const physx::PxTransform& cameraTransform) override;
-
 protected:
     virtual void onEnter() override;
     virtual void onUpdate(double dt) override;

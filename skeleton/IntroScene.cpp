@@ -62,4 +62,4 @@ void IntroScene::mouseClick(int x, int y) {
 void IntroScene::mouseMove(int x, int y) {
 }
 
-std::string IntroScene::NEXT_SCENE = "MainMenu";
+std::string IntroScene::NEXT_SCENE = "Game";

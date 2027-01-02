@@ -56,7 +56,7 @@ namespace
 
 	void motionCallback(int x, int y)
 	{
-		sCamera->handleMotion(x, y);
+		//sCamera->handleMotion(x, y);
 	}
 
 	void keyboardCallback(unsigned char key, int x, int y)
@@ -90,7 +90,7 @@ namespace
 
 	void mouseCallback(int button, int state, int x, int y)
 	{
-		sCamera->handleMouse(button, state, x, y);
+		//sCamera->handleMouse(button, state, x, y);
 
 		if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
 			SceneManager::instance().mouseClick(x, y);
@@ -99,7 +99,7 @@ namespace
 	void passiveMouseCallback(int x, int y) {
 		sMouseX = x;
 		sMouseY = y;
-		sCamera->handlePassiveMouse(x, y);
+		//sCamera->handlePassiveMouse(x, y);
 
 		SceneManager::instance().mouseMove(x, y);
 	}
@@ -180,7 +180,9 @@ namespace
 void renderLoop()
 {
 	StartCounter();
-	sCamera = new Camera(PxVec3(50.0f, 50.0f, 50.0f), PxVec3(-0.6f, -0.2f, -0.7f));
+	//sCamera = new Camera(PxVec3(50.0f, 50.0f, 50.0f), PxVec3(-0.6f, -0.2f, -0.7f));
+
+	sCamera = new Camera(PxVec3(0.f, 10.f, 40.f), PxVec3(0.f, 0.f, -1.f));
 
 	setupDefaultWindow("Simulacion Fisica Videojuegos");
 	setupDefaultRenderState();
@@ -197,7 +199,7 @@ void renderLoop()
 	glutMouseFunc(mouseCallback);
 	glutPassiveMotionFunc(passiveMouseCallback);
 	glutMotionFunc(motionCallback);
-	motionCallback(0, 0);
+	//motionCallback(0, 0);
 
 	SceneManager::instance();
 	atexit(exitCallback);

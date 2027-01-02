@@ -23,6 +23,7 @@
 #include "SceneManager.h"
 #include "MainMenuScene.h"
 #include "IntroScene.h"
+#include "GameScene.h"
 #include "Render/Image.h"
 
 #include <foundation/PxSimpleTypes.h>
@@ -104,6 +105,7 @@ void initPhysics(bool interactive)
 	// Registrar las prácticas/escenas del curso
 	SceneManager::instance().registerScene<MainMenuScene>("MainMenu");
 	SceneManager::instance().registerScene<IntroScene>("Intro");
+	SceneManager::instance().registerScene<GameScene>("Game");
 	
 	// Cargar la escena inicial
 	SceneManager::instance().changeScene("MainMenu");
