@@ -6,11 +6,13 @@
 #include "RenderUtils.hpp"
 #include "SceneManager.h"
 
+#include "Input.h"
+
 
 using namespace physx;
 
 extern void initPhysics(bool interactive);
-extern void stepPhysics(bool interactive, double t);	
+extern void stepPhysics(bool interactive, double t);
 extern void cleanupPhysics(bool interactive);
 extern void keyPress(unsigned char key, const PxTransform& camera);
 extern PxPhysics* gPhysics;
@@ -48,117 +50,137 @@ double GetCounter()
 
 namespace
 {
-	Camera*	sCamera;
+	Camera* sCamera;
 	int sMouseX;
 	int sMouseY;
 
-void motionCallback(int x, int y)
-{
-	sCamera->handleMotion(x, y);
-}
+	void motionCallback(int x, int y)
+	{
+		sCamera->handleMotion(x, y);
+	}
 
-void keyboardCallback(unsigned char key, int x, int y)
-{
-	if(key==27)
-		exit(0);
+	void keyboardCallback(unsigned char key, int x, int y)
+	{
+		if (key == 27)
+			exit(0);
 
-	if(!sCamera->handleKey(key, x, y))
+		// is pressed
+		keyStates()[std::tolower(key)] = true;
+
 		keyPress(key, sCamera->getTransform());
-}
+	}
 
-void mouseCallback(int button, int state, int x, int y)
-{
-	sCamera->handleMouse(button, state, x, y);
+	void keyboardUp(unsigned char key, int x, int y)
+	{
+		// let go
+		keyStates()[std::tolower(key)] = false;
+	}
 
-	if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
-		SceneManager::instance().mouseClick(x, y);
-}
+	// for arrows
+	void specialDown(int key, int, int)
+	{
+		if (key < 256) keyStates()[256 + key] = true;
+	}
 
-void passiveMouseCallback(int x, int y) {
-	sMouseX = x;
-	sMouseY = y;
-	sCamera->handlePassiveMouse(x, y);
+	// for arrows
+	void specialUp(int key, int, int) 
+	{ 
+		if (key < 256) keyStates()[256 + key] = false; 
+	}
 
-	SceneManager::instance().mouseMove(x, y);
-}
+	void mouseCallback(int button, int state, int x, int y)
+	{
+		sCamera->handleMouse(button, state, x, y);
 
-void idleCallback()
-{
-	glutPostRedisplay();
-}
+		if (button == GLUT_LEFT_BUTTON && state == GLUT_DOWN)
+			SceneManager::instance().mouseClick(x, y);
+	}
 
-float stepTime = 0.0f;
-//#define FIXED_STEP
+	void passiveMouseCallback(int x, int y) {
+		sMouseX = x;
+		sMouseY = y;
+		sCamera->handlePassiveMouse(x, y);
 
-void renderCallback()
-{
-	double t = GetCounter();
+		SceneManager::instance().mouseMove(x, y);
+	}
+
+	void idleCallback()
+	{
+		glutPostRedisplay();
+	}
+
+	float stepTime = 0.0f;
+	//#define FIXED_STEP
+
+	void renderCallback()
+	{
+		double t = GetCounter();
 #ifdef FIXED_STEP
-	if (t < (1.0f / 30.0f))
-	{
-		fprintf(stderr, "Time: %f\n", stepTime);
-		stepTime += t;
-	}
-	else
-		stepTime = 1.0f / 30.0f;
+		if (t < (1.0f / 30.0f))
+		{
+			fprintf(stderr, "Time: %f\n", stepTime);
+			stepTime += t;
+		}
+		else
+			stepTime = 1.0f / 30.0f;
 
-	if (stepTime >= (1.0f / 30.0f))
-	{
-		stepPhysics(true, stepTime);
-		stepTime = 0.0f;
-	}
+		if (stepTime >= (1.0f / 30.0f))
+		{
+			stepPhysics(true, stepTime);
+			stepTime = 0.0f;
+		}
 #else
-	stepPhysics(true, t);
+		stepPhysics(true, t);
 #endif
 
-	startRender(sCamera->getEye(), sCamera->getDir());
+		startRender(sCamera->getEye(), sCamera->getDir());
 
-	//fprintf(stderr, "Num Render Items: %d\n", static_cast<int>(gRenderItems.size()));
-	for (auto it = gRenderItems.begin(); it != gRenderItems.end(); ++it)
-	{
-		const RenderItem* obj = (*it);
-		
-		if (!obj->visible) continue;
-
-		auto objTransform = obj->transform;
-		if (!objTransform)
+		//fprintf(stderr, "Num Render Items: %d\n", static_cast<int>(gRenderItems.size()));
+		for (auto it = gRenderItems.begin(); it != gRenderItems.end(); ++it)
 		{
-			auto actor = obj->actor;
-			if (actor)
+			const RenderItem* obj = (*it);
+
+			if (!obj->visible) continue;
+
+			auto objTransform = obj->transform;
+			if (!objTransform)
 			{
-				renderShape(*obj->shape, actor->getGlobalPose(), obj->color);
-				continue;
+				auto actor = obj->actor;
+				if (actor)
+				{
+					renderShape(*obj->shape, actor->getGlobalPose(), obj->color);
+					continue;
+				}
 			}
+			renderShape(*obj->shape, objTransform ? *objTransform : physx::PxTransform(PxIdentity), obj->color);
 		}
-		renderShape(*obj->shape, objTransform ? *objTransform : physx::PxTransform(PxIdentity), obj->color);
+
+		//PxScene* scene;
+		//PxGetPhysics().getScenes(&scene, 1);
+		//PxU32 nbActors = scene->getNbActors(PxActorTypeFlag::eRIGID_DYNAMIC | PxActorTypeFlag::eRIGID_STATIC);
+		//if (nbActors)
+		//{
+		//	std::vector<PxRigidActor*> actors(nbActors);
+		//	scene->getActors(PxActorTypeFlag::eRIGID_DYNAMIC | PxActorTypeFlag::eRIGID_STATIC, reinterpret_cast<PxActor**>(&actors[0]), nbActors);
+		//	renderActors(&actors[0], static_cast<PxU32>(actors.size()), true, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
+		//}
+
+		SceneManager::instance().renderUI();
+
+		finishRender();
 	}
 
-	//PxScene* scene;
-	//PxGetPhysics().getScenes(&scene, 1);
-	//PxU32 nbActors = scene->getNbActors(PxActorTypeFlag::eRIGID_DYNAMIC | PxActorTypeFlag::eRIGID_STATIC);
-	//if (nbActors)
-	//{
-	//	std::vector<PxRigidActor*> actors(nbActors);
-	//	scene->getActors(PxActorTypeFlag::eRIGID_DYNAMIC | PxActorTypeFlag::eRIGID_STATIC, reinterpret_cast<PxActor**>(&actors[0]), nbActors);
-	//	renderActors(&actors[0], static_cast<PxU32>(actors.size()), true, Vector4(1.0f, 0.0f, 0.0f, 1.0f));
-	//}
-
-	SceneManager::instance().renderUI();	
-
-	finishRender();
-}
-
-void exitCallback(void)
-{
-	delete sCamera;
-	cleanupPhysics(true);
-}
+	void exitCallback(void)
+	{
+		delete sCamera;
+		cleanupPhysics(true);
+	}
 }
 
 void renderLoop()
 {
 	StartCounter();
-	sCamera = new Camera(PxVec3(50.0f, 50.0f, 50.0f), PxVec3(-0.6f,-0.2f,-0.7f));
+	sCamera = new Camera(PxVec3(50.0f, 50.0f, 50.0f), PxVec3(-0.6f, -0.2f, -0.7f));
 
 	setupDefaultWindow("Simulacion Fisica Videojuegos");
 	setupDefaultRenderState();
@@ -166,10 +188,16 @@ void renderLoop()
 	glutIdleFunc(idleCallback);
 	glutDisplayFunc(renderCallback);
 	glutKeyboardFunc(keyboardCallback);
+
+	// my functions
+	glutKeyboardUpFunc(keyboardUp);
+	glutSpecialFunc(specialDown);
+	glutSpecialUpFunc(specialUp);
+
 	glutMouseFunc(mouseCallback);
 	glutPassiveMotionFunc(passiveMouseCallback);
 	glutMotionFunc(motionCallback);
-	motionCallback(0,0);
+	motionCallback(0, 0);
 
 	SceneManager::instance();
 	atexit(exitCallback);
