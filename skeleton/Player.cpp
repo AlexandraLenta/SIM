@@ -36,14 +36,26 @@ Player::~Player()
 }
 
 void Player::update() {
-    // get which keys are pressed
     const bool* k = keyStates();
 
-    // direction
     physx::PxVec3 dir(float(k[_keys.right]) - float(k[_keys.left]), float(k[_keys.up]) - float(k[_keys.down]), 0.f);
 
-    if (dir.magnitudeSquared() > 0.f) 
-        dir.normalize();
+    // if its moving, normalize dir
+    const bool moving = dir.magnitudeSquared() > 0.f;
     
-    _rigidBody->setLinearVelocity(dir * _speed);
+    if (moving) 
+        dir.normalize();
+
+    // zero if nothing pressed
+    const physx::PxVec3 target = dir * _speed;
+
+    // if player is not pressing keys, slow down by 4%, else speed up by 15%
+    const float blend = moving ? 0.15f : 0.04f;
+
+    physx::PxVec3 v = _rigidBody->getLinearVelocity();
+
+
+    v += (target - v) * blend;
+
+    _rigidBody->setLinearVelocity(v);
 }

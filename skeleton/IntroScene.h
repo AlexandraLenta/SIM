@@ -1,6 +1,7 @@
 #pragma once
 #include "Scene.h"
 #include <vector>
+#include "Constants.h"
 
 class Image;
 
@@ -23,10 +24,6 @@ public:
     void mouseMove(int x, int y) override;
 
 private:
-    static constexpr double SECONDS_PER_IMAGE = 5.0;
-
-    static std::string NEXT_SCENE; // circular for now
-
 
     size_t _currentImg = 0;
     std::vector<Image> _images;

@@ -1,7 +1,7 @@
 #include "IntroScene.h"
-#include <iostream>
 #include "Render/Image.h"
 #include "SceneManager.h"
+#include "Constants.h"
 
 void IntroScene::init() {
     _currentImg = 0;
@@ -34,7 +34,7 @@ void IntroScene::next() {
 }
 
 void IntroScene::finish() {
-    SceneManager::instance().changeScene(NEXT_SCENE);
+    SceneManager::instance().changeScene(GAME_SCENE);
 }
 
 void IntroScene::keyPress(unsigned char key, const physx::PxTransform& cameraTransform) {
@@ -61,5 +61,3 @@ void IntroScene::mouseClick(int x, int y) {
 
 void IntroScene::mouseMove(int x, int y) {
 }
-
-std::string IntroScene::NEXT_SCENE = "Game";

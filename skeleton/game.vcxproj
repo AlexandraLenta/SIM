@@ -311,6 +311,7 @@
     <ClInclude Include="BuoyancyGenerator.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="callbacks.hpp" />
+    <ClInclude Include="Constants.h" />
     <ClInclude Include="core.hpp" />
     <ClInclude Include="Demo_Scene.h" />
     <ClInclude Include="EmptyScene.h" />

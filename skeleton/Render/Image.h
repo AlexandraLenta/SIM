@@ -35,5 +35,3 @@ inline Image& loadOrGetImage(const std::string& path) {
     }
     return it->second;
 }
-
-static const std::vector<const char*> INTRO_IMAGE_FILES = { "assets/intro1.png", "assets/intro2.png", "assets/intro3.png" };
